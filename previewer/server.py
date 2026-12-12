@@ -296,15 +296,14 @@ def source_color_names():
     """Resolve every \\definecolor / \\colorlet in the project to 0-255 RGB so the
     palette can label PDF colors with the names they were written as."""
     defined, lets = {}, {}
-    # Every file in themes/ defines the same names; read only the selected one.
-    main_tex = strip_comments((SRC / MAIN).read_text(errors="replace"))
-    picked = re.findall(r"\\colortheme\{([^}]+)\}", main_tex)
-    theme = picked[-1].strip() if picked else "origin"
-    for path in sorted(SRC.glob("*.cls")) + sorted(SRC.glob("*.sty")) + sorted(SRC.rglob("*.tex")):
+    # The main file goes first, so its definitions win when a name is defined twice.
+    main = SRC / MAIN
+    others = sorted(SRC.glob("*.cls")) + sorted(SRC.glob("*.sty")) + sorted(SRC.rglob("*.tex"))
+    for path in [main] + [p for p in others if p != main]:
+        if not path.exists():
+            continue
         parts = path.relative_to(SRC).parts
         if any(part in IGNORE_DIRS for part in parts):
-            continue
-        if parts[0] == "themes" and path.stem != theme:
             continue
         tex = strip_comments(path.read_text(errors="replace"))
         for name, model, spec in DEFINECOLOR.findall(tex):

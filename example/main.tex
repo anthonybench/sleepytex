@@ -1,148 +1,299 @@
 %═══════════════════════════╗
 %  PREAMBLE                 ║
 %═══════════════════════════╝
-% Example document for SleepyTeX: a one-page CV for a fictional person.
-% Every name, company and link below is made up. Replace them with your own.
-\documentclass[
-  a4paper,
-]{sleepycv}
+% Example document for SleepyTeX: a short illustrated essay on the
+% brachistochrone problem. Edit, save, and watch the preview update.
+\documentclass[11pt, a4paper]{article}
 
-% improve word spacing and hyphenation
-\usepackage{microtype}
-
-% take care of proper font encoding
 \usepackage[T1]{fontenc}
+\usepackage{libertinus}                 % Libertinus text
+\usepackage{libertinust1math}           % and matching math (pdfLaTeX)
+\usepackage{microtype}
+\usepackage[margin=2.4cm, top=2cm, bottom=2cm]{geometry}
+\usepackage{amsmath, mathtools}
+\usepackage{booktabs}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, calc}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
 
-% color theme: uncomment exactly one (files in themes/)
-\colortheme{origin-redux}
-% \colortheme{origin}
-% \colortheme{catppuccin-mocha}
-% \colortheme{catppuccin-latte}
-% \colortheme{dracula}
-% \colortheme{overcast}
-% \colortheme{monochrome}
-% \colortheme{solarized-light}
-% \colortheme{forest}
-% \colortheme{rose-pine-dawn}
-% \colortheme{sandstone}
+% palette: every color in the document is named here
+\definecolor{ink}{HTML}{1F2430}          % body text
+\definecolor{accent}{HTML}{2F5DA8}       % headings, the cycloid, highlights
+\definecolor{accentSoft}{HTML}{E8EEF8}   % problem and solution boxes
+\definecolor{warm}{HTML}{C0603A}         % competing paths, the bead
+\definecolor{muted}{HTML}{6B7384}        % captions, labels, rules
+\definecolor{layer}{HTML}{C9D6EE}        % glass layers in the light-ray figure
 
-% pdf metadata
 \hypersetup{
-    pdfauthor={Jordan Avery},
-    pdftitle={Jordan Avery Resume},
+    pdfauthor={SleepyTeX},
+    pdftitle={The Brachistochrone},
     pdfsubject={Example document for SleepyTeX},
-    pdfkeywords={LaTeX, resume, CV, SleepyTeX},
+    pdfkeywords={LaTeX, brachistochrone, cycloid, calculus of variations},
 }
 
-% a round, theme-colored monogram, used in place of a company or school logo;
-% \monogram{<letters>}
-\newcommand{\monogram}[1]{%
-    \tikz\node[circle, fill=contactIconFill, draw=contactIconRing, line width=0.8pt,
-        text=contactIconGlyph, minimum size=1.15cm, inner sep=0pt,
-        font=\bfseries\large]{#1};%
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\linespread{1.08}
+\pagestyle{empty}
+
+% headings
+\titleformat{\section}{\color{accent}\Large\bfseries}{\thesection}{0.7em}{}
+\titlespacing*{\section}{0pt}{1.2em}{0.4em}
+\titleformat{\subsection}{\large\bfseries}{}{0em}{}
+\titlespacing*{\subsection}{0pt}{0.8em}{0.1em}
+
+% boxes for the problem statement and the solution
+\newtcolorbox{statement}[1]{
+    enhanced, colback=accentSoft, colframe=accent, coltext=ink,
+    boxrule=0pt, leftrule=3pt, arc=0pt, outer arc=0pt,
+    left=12pt, right=12pt, top=8pt, bottom=8pt,
+    fonttitle=\bfseries, coltitle=accent,
+    attach title to upper={\par\smallskip}, title={#1},
 }
 
+% figure captions
+\newcommand{\figcaption}[1]{\par\smallskip{\small\color{muted}#1}\par}
 
-%═══════════════════════════╗
-%  SIDEBAR : Personal Info  ║
-%═══════════════════════════╝
-\cvprofilepic{img/portrait.png}
-\cvname{Jordan Avery}
-
-% contact info, drawn in the order written
-\cvphone{+1 (555) 010-0199}
-\cvaddress{jordan.avery@example.com}
-\cvlinkedin{https://www.linkedin.com/}{linkedin.com/in/jordan-avery}
-\cvgithub{https://github.com/anthonybench/sleepytex}{github.com/jordan-avery}
-\cvpersonal{https://example.com}{example.com}
-
-
-%═══════════════════════════╗
-%  SIDEBAR : Skills         ║
-%═══════════════════════════╝
-\addtofrontsidebar{
-    \profilesection{Languages}
-        \pointskill{\faCode}{Python}{5}
-        \pointskill{\faDatabase}{SQL}{5}
-        \pointskill{\faTerminal}{Shell}{4}
-        \pointskill{\faFileCodeO}{TypeScript}{3}
-        \pointskill{\faCogs}{Rust}{2}
-
-    \profilesection{Platforms}
-        \skill{\faCloud}{Cloud infrastructure}
-        \skill{\faServer}{Containers \& Kubernetes}
-        \skill{\faCubes}{Stream processing}
-        \skill{\faBarChart}{Analytics \& dashboards}
-        \skill{\faLinux}{Linux administration}
-        \skill{\faGit}{CI/CD \& version control}
+% \cycloid[<style>]{<radius>}{<from angle>}{<to angle>}, angles in radians, y down
+\newcommand{\cycloid}[4][]{%
+    \draw[#1] plot[domain=#3:#4, samples=120, variable=\t, smooth]
+        ({#2*(\t - sin(\t r))}, {-#2*(1 - cos(\t r))});%
 }
+
 \begin{document}
-\makefrontsidebar
-
-
-%═══════════════════════════╗
-%  MAIN : Experience        ║
-%═══════════════════════════╝
-\cvsection{Experience}
-\begin{cvtable}
-    \vspace{2mm}
-    \cvitem{\centering\monogram{LL}}{Senior Data Engineer}{Lumen Labs · 2023–Present}
-    {Leads a team of four building the streaming platform behind every product dashboard. Cut warehouse costs by 38\% by moving nightly batch jobs to incremental models, and brought pipeline latency from hours to under five minutes.}
-    \vspace{2mm}
-    \cvitem{\centering\monogram{DS}}{Data Engineer}{Driftwood Systems · 2020–2023}
-    {Designed the ingestion layer for 120 sensor feeds across 14 factories. Wrote the data-quality checks that now gate every deploy, and the on-call runbook that halved incident response time.}
-    \vspace{2mm}
-    \cvitem{\centering\monogram{CR}}{Software Engineer}{Cascade Robotics · 2018–2020}
-    {Built the fleet telemetry service and its operator web console. Replaced a cron-driven job runner with a queue, ending a class of duplicate-run bugs.}
-    \vspace{2mm}
-    \cvitem{\centering\monogram{CR}}{Software Engineering Intern}{Cascade Robotics · 2017}
-    {Wrote a simulator for warehouse routing tests that the team still runs on every merge.}
-\end{cvtable}
-
+\color{ink}
 
 %═══════════════════════════╗
-%  MAIN : Projects          ║
+%  TITLE                    ║
 %═══════════════════════════╝
-\cvsection{Projects}
-\begin{cvtable}
-    \vspace{2mm}
-    \cvitem{\centering\monogram{\faRocket}}{tidewatch}{Open source · 2.1k stars}
-    {A lightweight lineage tracker for SQL pipelines. Parses queries, draws the dependency graph, and flags downstream tables a change will break before it merges.}
-    \vspace{2mm}
-    \cvitem{\centering\monogram{\faFileTextO}}{Writing}{example.com/blog}
-    {Monthly posts on data reliability. ``Backfills Without Fear'' became the most-read post on the site and was adopted as an internal guide at two companies.}
-\end{cvtable}
-
+{\color{muted}\small\scshape A classic problem \textemdash{} Groningen, June 1696}\par
+\vspace{0.2em}
+{\fontsize{30}{34}\selectfont\bfseries\color{accent} The Brachistochrone}\par
+\vspace{0.3em}
+{\large\itshape Which slide carries a bead from one point to another in the least time?}\par
+\vspace{0.4em}
+{\color{muted}\rule{\linewidth}{0.6pt}}
 
 %═══════════════════════════╗
-%  MAIN : Education         ║
+%  THE PROBLEM              ║
 %═══════════════════════════╝
-\cvsection{Education}
-\begin{cvtable}
-    \vspace{2mm}
-    \cvitem{\centering\monogram{NU}}{M.S. Computer Science}{Northgate University · 2018}
-    {Thesis on fault-tolerant scheduling for distributed data pipelines. Teaching assistant for Databases and Operating Systems.}
-    \vspace{2mm}
-    \cvitem{\centering\monogram{HC}}{B.S. Applied Mathematics}{Harbor College · 2016}
-    {Minor in physics. Undergraduate research in numerical methods for fluid simulation, presented at a regional conference.}
-\end{cvtable}
+\section*{The problem}
 
+In 1696 Johann Bernoulli printed a challenge in the \textit{Acta Eruditorum}, addressed to
+``the sharpest mathematicians of the whole world.'' Its name comes from the Greek
+\textit{brachistos}, shortest, and \textit{chronos}, time.
+
+\begin{statement}{Problem}
+Two points $A$ and $B$ lie in a vertical plane, with $B$ lower than $A$ and not directly beneath
+it. A bead starts at rest at $A$ and slides without friction along a wire, pulled only by
+gravity. Of all the shapes the wire could take, which one brings the bead to $B$ in the least
+time?
+\end{statement}
+
+The straight line is the \emph{shortest} path, but not the \emph{fastest}. A path that drops
+steeply at first builds up speed early and keeps that speed for the rest of the trip. Drop too
+steeply, though, and the extra length costs more than the speed gains. The best path balances
+the two, and it turns out to be a curve that was already famous.
+
+\begin{center}
+\begin{tikzpicture}[x=1.4cm, y=1.4cm, >=Stealth]
+    % candidate paths
+    \draw[warm, thick, dashed] (0,0) -- (pi,-2);
+    \draw[warm!70, thick, dotted] (0,0) -- (0,-2) -- (pi,-2);
+    \cycloid[accent, very thick]{1}{0}{pi}
+    % gravity
+    \draw[->, muted, thick] (3.75,-0.15) -- node[right, font=\small] {$g$} (3.75,-0.95);
+    % endpoints and bead
+    \fill[ink] (0,0) circle (1.6pt) node[above left] {$A$};
+    \fill[ink] (pi,-2) circle (1.6pt) node[below right] {$B$};
+    \fill[warm] ({0.9 - sin(0.9 r)}, {-(1 - cos(0.9 r))}) circle (3pt);
+    % labels
+    \node[accent, font=\small, anchor=north east] at (1.45,-1.6) {cycloid};
+    \node[warm, font=\small, rotate=-32.5] at (1.4,-0.5) {straight line};
+    \node[warm!70, font=\small, anchor=south, rotate=90] at (-0.08,-1.15) {drop, then slide};
+\end{tikzpicture}
+\figcaption{Three racing paths from $A$ to $B$. The answer, drawn solid, is the cycloid.}
+\end{center}
 
 %═══════════════════════════╗
-%  MAIN : Certifications    ║
+%  BERNOULLI'S IDEA         ║
 %═══════════════════════════╝
-\cvsection{Certifications}
+\section{Bernoulli's idea: treat the bead like light}
 
-\begin{tabular}{p{0.5\textwidth}|p{0.5\textwidth}}
-    \certcell{Cloud Guild}{Professional Data Engineer}
-    &
-    \certcell{Open Data Society}{Streaming Systems}
-    \\ \hline
-    \certcell{Kube Academy}{Certified Administrator}
-    &
-    \certcell{Northgate}{Teaching Fellow}
-    \\
+Measure $x$ to the right and $y$ \emph{downward} from $A$. Energy is conserved, so after falling
+a height $y$ the bead's speed is
+\begin{equation}
+    v = \sqrt{2gy},
+\end{equation}
+no matter which path brought it there. Speed depends only on depth.
+
+Light behaves the same way in glass whose density changes with depth, and light always takes
+the fastest route (Fermat's principle). Cut the plane into thin horizontal layers, each with
+its own constant speed $v_1 < v_2 < \cdots$. Crossing from one layer to the next, the fastest
+route bends according to Snell's law,
+\begin{equation}
+    \frac{\sin\varphi_1}{v_1} = \frac{\sin\varphi_2}{v_2} = \cdots = \text{constant},
+\end{equation}
+where $\varphi$ is the angle between the path and the vertical. Let the layers become infinitely
+thin and the broken line becomes a smooth curve along which $\sin\varphi / v$ never changes.
+
+\begin{center}
+\begin{tikzpicture}[x=1.45cm, y=1.45cm, >=Stealth]
+    \foreach \i in {0,...,5} {
+        \pgfmathtruncatemacro{\shade}{20 + 16*\i}
+        \fill[layer!\shade!white] (-0.3, {-0.42*\i}) rectangle (2.8, {-0.42*(\i+1)});
+        \pgfmathtruncatemacro{\n}{\i + 1}
+        \node[muted, font=\scriptsize, anchor=west] at (2.85, {-0.42*\i-0.21}) {$v_{\n}$};
+    }
+    \draw[accent, very thick, line join=round]
+        (0,0) -- (0.116,-0.42) -- (0.333,-0.84) -- (0.642,-1.26)
+        -- (1.056,-1.68) -- (1.609,-2.1) -- (2.387,-2.52);
+    % angle with the vertical in one layer
+    \draw[muted, densely dashed] (1.056,-1.68) -- (1.056,-2.15);
+    \draw[muted] (1.056,-1.98) arc[start angle=-90, end angle=-37, radius=0.30];
+    \node[font=\small] at (1.14,-2.2) {$\varphi$};
+    \fill[ink] (0,0) circle (1.4pt) node[above left] {$A$};
+    \draw[->, muted, thick] (3.35,-0.2) -- node[right, font=\small] {faster} (3.35,-2.3);
+\end{tikzpicture}
+\figcaption{The speed is constant within each layer, and the path refracts at each boundary.
+Deeper layers are faster, so the path bends further from the vertical as it falls.}
+\end{center}
+
+For the bead, $\sin\varphi = dx/ds$, where $s$ is arc length. Writing $y' = dy/dx$, we have
+$\sin\varphi = 1/\sqrt{1+y'^2}$, and keeping $\sin\varphi/\sqrt{2gy}$ constant means
+\begin{equation}
+    y\,\bigl(1 + y'^2\bigr) = 2a
+    \label{eq:ode}
+\end{equation}
+for some constant $a > 0$. That is all the physics in the problem. What remains is to solve
+this one differential equation.
+
+%═══════════════════════════╗
+%  CROSS-CHECK              ║
+%═══════════════════════════╝
+\section{The same answer from the calculus of variations}
+
+Bernoulli's analogy is a shortcut; here is the direct route. The time to slide along a curve
+$y(x)$ from $A$ to $B=(x_B, y_B)$ is
+\begin{equation}
+    T[y] = \int_A^B \frac{ds}{v} = \int_0^{x_B} \frac{\sqrt{1 + y'^2}}{\sqrt{2gy}}\,dx .
+\end{equation}
+The integrand $F(y, y') = \sqrt{1+y'^2}/\sqrt{y}$ (dropping the constant $\sqrt{2g}$) does not
+depend on $x$, so the Euler--Lagrange equation has a first integral, the Beltrami identity:
+\begin{equation}
+    F - y'\,\frac{\partial F}{\partial y'} = C
+    \quad\Longrightarrow\quad
+    \frac{1}{\sqrt{y}\,\sqrt{1 + y'^2}} = C .
+\end{equation}
+This is equation~\eqref{eq:ode} again, with $2a = 1/C^2$.
+
+%═══════════════════════════╗
+%  SOLVING                  ║
+%═══════════════════════════╝
+\section{Solving it: the cycloid appears}
+
+Equation~\eqref{eq:ode} says $y \le 2a$, which suggests writing the depth as an angle:
+\[
+    y = 2a\sin^2\tfrac{\theta}{2} = a\,(1 - \cos\theta).
+\]
+Then $1 + y'^2 = 2a/y = 1/\sin^2\tfrac{\theta}{2}$, so $y' = \cot\tfrac{\theta}{2}$. Since
+$dy = a\sin\theta\,d\theta$,
+\[
+    dx = \frac{dy}{y'} = a\sin\theta\,\tan\tfrac{\theta}{2}\,d\theta
+       = 2a\sin^2\tfrac{\theta}{2}\,d\theta = a\,(1 - \cos\theta)\,d\theta .
+\]
+Integrating from $A$, where $\theta = 0$, gives the answer.
+
+\begin{statement}{Solution}
+The fastest path is an arc of a cycloid,
+\begin{equation}
+    x = a\,(\theta - \sin\theta), \qquad y = a\,(1 - \cos\theta), \qquad 0 \le \theta \le \theta_B ,
+\end{equation}
+the curve traced by a point on the rim of a circle of radius $a$ rolling along the underside of
+the horizontal line through $A$.
+\end{statement}
+
+\begin{center}
+\begin{tikzpicture}[x=1.05cm, y=1.05cm, >=Stealth]
+    \def\th{2.2}
+    \draw[muted, thick] (-0.3,0) -- ({2*pi+0.3},0);
+    \foreach \x in {-0.2,0.1,...,6.4} \draw[muted] (\x,0) -- ++(0.18,0.18);
+    \cycloid[accent!35, thick]{1}{0}{2*pi}
+    \cycloid[accent, very thick]{1}{0}{\th}
+    % the rolling circle and its marked point
+    \coordinate (C) at (\th,-1);
+    \coordinate (P) at ({\th - sin(\th r)}, {-(1 - cos(\th r))});
+    \draw[thick] (C) circle (1);
+    \draw (C) -- node[below, font=\small, pos=0.5] {$a$} (P);
+    \draw[muted, densely dashed] (C) -- (\th,0);
+    \draw[muted] ($(C)+(0,0.35)$) arc[start angle=90, end angle={90+deg(\th)}, radius=0.35];
+    \node[font=\small] at ($(C)+(-0.32,0.38)$) {$\theta$};
+    \fill (C) circle (1.2pt);
+    \fill[warm] (P) circle (2.4pt);
+    \fill (0,0) circle (1.4pt) node[above] {$A$};
+    \draw[->, muted] ({\th+0.35},0.35) -- node[above, font=\small] {rolls} ({\th+1.35},0.35);
+\end{tikzpicture}
+\figcaption{The circle has turned through angle $\theta$, so it has rolled a distance $a\theta$
+along the line. The marked point traces the cycloid.}
+\end{center}
+
+\subsection{Fitting the endpoint}
+
+The ratio $x/y = (\theta - \sin\theta)/(1 - \cos\theta)$ grows steadily from $0$ to $\infty$ as
+$\theta$ runs from $0$ to $2\pi$, so exactly one $\theta_B$ matches the slope from $A$ to $B$.
+Then $a = y_B/(1 - \cos\theta_B)$. If $B$ is far enough to the side, with
+$x_B/y_B > \pi/2$, then $\theta_B > \pi$: the fastest path dips \emph{below} $B$ and climbs back
+up to it.
+
+\subsection{How long it takes}
+
+Along the cycloid, $ds = 2a\sin\tfrac{\theta}{2}\,d\theta$ and
+$v = \sqrt{2gy} = 2\sqrt{ga}\,\sin\tfrac{\theta}{2}$. The sines cancel:
+\begin{equation}
+    dt = \frac{ds}{v} = \sqrt{\frac{a}{g}}\,d\theta
+    \qquad\Longrightarrow\qquad
+    T = \theta_B\,\sqrt{\frac{a}{g}} .
+\end{equation}
+The parameter $\theta$ is just time, rescaled.
+
+%═══════════════════════════╗
+%  THE RACE                 ║
+%═══════════════════════════╝
+\section{The race}
+
+Put $B$ at the bottom of the arch, $B = (\pi a, 2a)$, as in the first figure. Times are in units
+of $\sqrt{a/g}$.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l c r@{}}
+    \toprule
+    Path & Exact time & \\
+    \midrule
+    Straight line from $A$ to $B$          & $\sqrt{\pi^2 + 4}$ & $3.724$ \\
+    Fall straight down, then slide across  & $2 + \pi/2$        & $3.571$ \\
+    \textbf{\color{accent}Cycloid}          & $\pi$              & \textbf{\color{accent}3.142} \\
+    \bottomrule
 \end{tabular}
+\end{center}
 
-\cvsignature{https://github.com/anthonybench/sleepytex}
+The cycloid beats the straight line by about $16\%$. Even the clumsy ``drop, then slide'' path,
+with its instant turn at the corner, beats the straight line.
+
+%═══════════════════════════╗
+%  CODA                     ║
+%═══════════════════════════╝
+\section{Coda: the same curve, twice}
+
+Release the bead from rest at \emph{any} point of the arch and it reaches the bottom in the same
+time, $\pi\sqrt{a/g}$. Christiaan Huygens found this \emph{tautochrone} property in 1659 and used
+it to design a pendulum clock whose period does not depend on how wide it swings. Bernoulli was
+delighted that the curve of equal times was also the curve of least time.
+
+Besides his own, solutions came from his brother Jakob, Leibniz, Tschirnhaus and L'H\^opital, and
+one arrived anonymously from England. Bernoulli knew it was Newton's at once, \textit{tanquam ex
+ungue leonem}: ``as the lion is known by its claw.''
+
 \end{document}

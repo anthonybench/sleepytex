@@ -16,7 +16,7 @@ editor you like, and watch the PDF rebuild in your browser every time you save.
 [![TeX Live](https://img.shields.io/badge/TeX%20Live-full-f9e2af?style=flat-square&logo=latex&logoColor=f9e2af&labelColor=1e1e2e)](https://tug.org/texlive/)
 [![amd64 + arm64](https://img.shields.io/badge/arch-amd64%20%2B%20arm64-fab387?style=flat-square&labelColor=1e1e2e)][dockerhub]
 
-<img src="docs/assets/example.png" alt="The example CV, compiled by SleepyTeX" width="560">
+<img src="docs/assets/example.png" alt="The first page of the example document, compiled by SleepyTeX" width="560">
 
 </div>
 
@@ -63,7 +63,7 @@ cd sleepytex
 docker compose up -d       # then open http://localhost:8080
 ```
 
-Edit `example/main.tex` and save. To switch theme, uncomment a different `\colortheme{...}` line.
+Edit `example/main.tex` and save. Try changing `accent` in the palette at the top of the file.
 
 ## ⚙️ Configuration
 
@@ -84,90 +84,35 @@ docker compose logs -f     # watch builds
 docker compose down        # stop
 ```
 
-## 🎨 The example: a themeable CV
+## 📐 The example: the brachistochrone
 
-`example/` holds a one-page CV for a fictional person, built with `sleepycv.cls`. It shows off what
-the preview is good at, and you can use it as a starting point for your own.
+`example/main.tex` is a three-page illustrated essay on a famous problem: which curve carries a
+sliding bead from one point to another in the least time? It poses the problem, solves it with
+Bernoulli's light-ray argument, checks the result with the calculus of variations, and races the
+cycloid against the straight line.
 
 <table>
   <tr>
-    <td width="33%"><img src="docs/assets/theme-origin-redux.png" alt="origin-redux theme"></td>
-    <td width="33%"><img src="docs/assets/theme-catppuccin-mocha.png" alt="catppuccin-mocha theme"></td>
-    <td width="33%"><img src="docs/assets/theme-forest.png" alt="forest theme"></td>
+    <td width="33%"><img src="docs/assets/page-1.png" alt="Page 1: the problem and Bernoulli's idea"></td>
+    <td width="33%"><img src="docs/assets/page-2.png" alt="Page 2: refraction figure and the calculus of variations"></td>
+    <td width="33%"><img src="docs/assets/page-3.png" alt="Page 3: the cycloid, the race and the coda"></td>
   </tr>
   <tr>
-    <td align="center"><code>origin-redux</code></td>
-    <td align="center"><code>catppuccin-mocha</code></td>
-    <td align="center"><code>forest</code></td>
-  </tr>
-  <tr>
-    <td width="33%"><img src="docs/assets/theme-rose-pine-dawn.png" alt="rose-pine-dawn theme"></td>
-    <td width="33%"><img src="docs/assets/theme-dracula.png" alt="dracula theme"></td>
-    <td width="33%"><img src="docs/assets/theme-sandstone.png" alt="sandstone theme"></td>
-  </tr>
-  <tr>
-    <td align="center"><code>rose-pine-dawn</code></td>
-    <td align="center"><code>dracula</code></td>
-    <td align="center"><code>sandstone</code></td>
+    <td align="center"><b>The problem</b></td>
+    <td align="center"><b>The derivation</b></td>
+    <td align="center"><b>The cycloid and the race</b></td>
   </tr>
 </table>
 
-Eleven themes ship in `example/themes/`:
+It's a small tour of what full TeX Live gives you without installing anything:
 
-| Theme              | Look                                                          |
-| ------------------ | ------------------------------------------------------------- |
-| `origin`           | deep blue on a light grey sidebar (the default)               |
-| `origin-redux`     | origin refined: deep blue, cool blue-grey sidebar, slate text |
-| `catppuccin-mocha` | dark: Catppuccin Mocha's mauve and blue                       |
-| `catppuccin-latte` | light: Catppuccin Latte's mauve and blue                      |
-| `dracula`          | dark: Dracula's purple and pink                               |
-| `overcast`         | light: soft greys with light blue accents                     |
-| `monochrome`       | strictly black and white; unfilled skill dots become outlines |
-| `solarized-light`  | cream background, blue and cyan, orange section headings      |
-| `forest`           | deep green on white, sage sidebar                             |
-| `rose-pine-dawn`   | light: Rosé Pine Dawn's muted rose and pine teal              |
-| `sandstone`        | light: terracotta on cream, warm sand sidebar                 |
+- **Typography:** Libertinus text and math with `microtype`, and headings styled with `titlesec`.
+- **Math:** `amsmath` and `mathtools` for numbered equations, cross-references and a variational derivation.
+- **Figures:** three TikZ drawings, including a cycloid plotted from its parametric equations and a rolling-circle construction.
+- **Boxes and tables:** `tcolorbox` for the problem and solution, `booktabs` for the race results.
+- **A named palette:** every color is a `\definecolor` at the top of the file, so the preview's palette panel labels each one.
 
-Every theme defines the same color names, each commented with what it colors. To make your own,
-copy a theme to `example/themes/<name>.tex`, change the values, and select it with
-`\colortheme{<name>}`.
-
-<details>
-<summary><b>Writing the CV: the commands</b></summary>
-
-All content is in `example/main.tex`, in page order.
-
-```latex
-% sidebar: portrait, name and contact rows (drawn in the order written)
-\cvprofilepic{img/portrait.png}
-\cvname{Jordan Avery}
-\cvphone{+1 (555) 010-0199}
-\cvaddress{jordan.avery@example.com}           % envelope icon
-\cvlinkedin{<url>}{<display text>}
-\cvgithub{<url>}{<display text>}
-\cvpersonal{<url>}{<display text>}             % globe icon
-
-% sidebar sections, inside \addtofrontsidebar{...}
-\profilesection{Languages}
-\pointskill{\faCode}{Python}{5}                % icon, name, level 0–5
-\skill{\faCloud}{Cloud infrastructure}         % icon, text
-
-% main column
-\cvsection{Experience}
-\begin{cvtable}
-  \cvitem{<logo>}{<title>}{<right-aligned subtitle>}{<description>}
-\end{cvtable}
-
-\certcell{<issuer>}{<name>}                    % two per row in a tabular, separated by &
-\cvsignature{<url>}                            % footer: "Updated: <today>" and a source link
-```
-
-Icons are [FontAwesome 4](https://fontawesome.com/v4/icons/) via the `fontawesome` package
-(`\faCode`, `\faDatabase`, ...). For a logo, use `\monogram{AB}` (a theme-colored badge, defined
-in `main.tex`) or an image: `\includegraphics[width=1.1cm]{img/logo.png}`. Escape `&`, `%` and `#`
-as `\&`, `\%` and `\#`.
-
-</details>
+Delete it and write your own, or point `MAIN_TEX` somewhere else.
 
 ## 🧑‍💻 Editing in VS Code
 
@@ -180,19 +125,14 @@ source and PDF. Its output goes to `build/`, which is git-ignored and ignored by
 
 ```text
 previewer/            the image: Dockerfile, server.py, static/index.html
-example/              the example document
-  main.tex            content
-  sleepycv.cls        layout
-  themes/             color themes
-  img/portrait.png    placeholder portrait
+example/main.tex      the example document
 docker-compose.yml    previews example/
 .github/workflows/    builds and publishes the image
 ```
 
 ## 🙏 Credits
 
-`sleepycv.cls` is derived from [FortySecondsCV](https://github.com/PandaScience/FortySecondsCV)
-by René Wirnata (MIT). The image is built on [`texlive/texlive`](https://hub.docker.com/r/texlive/texlive)
+The image is built on [`texlive/texlive`](https://hub.docker.com/r/texlive/texlive)
 and reads PDFs with [PyMuPDF](https://pymupdf.readthedocs.io/).
 
 ## 📄 License
