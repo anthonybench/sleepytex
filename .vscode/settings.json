@@ -1,0 +1,42 @@
+{
+  // MacTeX installs its binaries here. VS Code launched from the Dock does not
+  // always inherit your shell PATH, so point LaTeX Workshop at them explicitly.
+  "latex-workshop.latex.texDirs": ["/Library/TeX/texbin"],
+
+  // Build with latexmk (the same compiler the container uses).
+  "latex-workshop.latex.recipe.default": "latexmk",
+  "latex-workshop.latex.recipes": [
+    {
+      "name": "latexmk",
+      "tools": ["latexmk"]
+    }
+  ],
+  "latex-workshop.latex.tools": [
+    {
+      "name": "latexmk",
+      "command": "latexmk",
+      "args": ["-pdf", "-synctex=1", "-interaction=nonstopmode", "-file-line-error", "%DOC%"],
+      "env": {}
+    }
+  ],
+
+  // Build output goes to build/ next to the document (git-ignored).
+  "latex-workshop.latex.outDir": "%DIR%/build",
+
+  // Overleaf-like loop: save the .tex, the PDF pane refreshes itself.
+  "latex-workshop.latex.autoBuild.run": "onSave",
+
+  // Show the PDF in a VS Code tab (split beside the source) rather than a browser.
+  "latex-workshop.view.pdf.viewer": "tab",
+
+  // Click in the PDF to jump to the source line, and ctrl/cmd-click the reverse.
+  "latex-workshop.synctex.afterBuild.enabled": true,
+
+  // Never delete build artifacts; reusing them makes rebuilds much faster.
+  "latex-workshop.latex.autoClean.run": "never",
+
+  // The class file is LaTeX, not the Cls language VS Code sometimes guesses.
+  "files.associations": {
+    "*.cls": "latex"
+  }
+}

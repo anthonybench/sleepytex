@@ -1,0 +1,81 @@
+# Build the image for amd64 + arm64 and publish it to Docker Hub, then copy README.md to the
+# Docker Hub page (with relative links made absolute, since Docker Hub can't resolve them).
+#
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   DOCKERHUB_USERNAME   your Docker Hub user or org
+#   DOCKERHUB_TOKEN      a Docker Hub access token with Read, Write, Delete scope
+#                        (Delete is required by the README sync step)
+#
+# Pushes to main publish :latest; tags like v1.2.3 publish :1.2.3 and :1.2. Pull requests only
+# build. Every run first checks that the README's relative links point at files that exist.
+#
+# The image is several GB (full TeX Live), so there is no layer cache (it would overflow the
+# 10 GB Actions cache) and the runner's preinstalled toolchains are removed to make disk room.
+name: docker
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  IMAGE: ${{ secrets.DOCKERHUB_USERNAME || 'sleepyboy' }}/sleepytex
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check README links
+        run: python3 .github/scripts/readme_links.py check
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force
+          df -h /
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        if: github.event_name != 'pull_request'
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha,format=short
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: ./previewer
+          platforms: linux/amd64,linux/arm64
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Make README links absolute for Docker Hub
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: python3 .github/scripts/readme_links.py render "${{ github.repository }}" main README.dockerhub.md
+
+      - uses: peter-evans/dockerhub-description@v4
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: ${{ env.IMAGE }}
+          readme-filepath: README.dockerhub.md
+          short-description: "A portable LaTeX environment: full TeX Live and a live, Overleaf-style preview in your browser."

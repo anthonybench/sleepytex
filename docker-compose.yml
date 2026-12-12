@@ -1,0 +1,24 @@
+# Live preview of the example document:
+#
+#   docker compose up -d        # then open http://localhost:8080
+#
+# To preview your own project, point the volume at it and set MAIN_TEX.
+
+services:
+  sleepytex:
+    image: sleepyboy/sleepytex:latest
+    build: ./previewer # used only when the image can't be pulled
+    container_name: sleepytex
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      # Mounted read-only; the container builds into its own /build.
+      - ./example:/doc:ro
+    environment:
+      # The root .tex file, relative to the mounted folder.
+      MAIN_TEX: main.tex
+      # pdflatex, xelatex or lualatex.
+      LATEX_ENGINE: pdflatex
+      # Suggested filename in the Export dialog. Empty = derived from the PDF title.
+      EXPORT_NAME: ""
+    restart: unless-stopped

@@ -1,0 +1,148 @@
+%═══════════════════════════╗
+%  PREAMBLE                 ║
+%═══════════════════════════╝
+% Example document for SleepyTeX: a one-page CV for a fictional person.
+% Every name, company and link below is made up. Replace them with your own.
+\documentclass[
+  a4paper,
+]{sleepycv}
+
+% improve word spacing and hyphenation
+\usepackage{microtype}
+
+% take care of proper font encoding
+\usepackage[T1]{fontenc}
+
+% color theme: uncomment exactly one (files in themes/)
+\colortheme{origin-redux}
+% \colortheme{origin}
+% \colortheme{catppuccin-mocha}
+% \colortheme{catppuccin-latte}
+% \colortheme{dracula}
+% \colortheme{overcast}
+% \colortheme{monochrome}
+% \colortheme{solarized-light}
+% \colortheme{forest}
+% \colortheme{rose-pine-dawn}
+% \colortheme{sandstone}
+
+% pdf metadata
+\hypersetup{
+    pdfauthor={Jordan Avery},
+    pdftitle={Jordan Avery Resume},
+    pdfsubject={Example document for SleepyTeX},
+    pdfkeywords={LaTeX, resume, CV, SleepyTeX},
+}
+
+% a round, theme-colored monogram, used in place of a company or school logo;
+% \monogram{<letters>}
+\newcommand{\monogram}[1]{%
+    \tikz\node[circle, fill=contactIconFill, draw=contactIconRing, line width=0.8pt,
+        text=contactIconGlyph, minimum size=1.15cm, inner sep=0pt,
+        font=\bfseries\large]{#1};%
+}
+
+
+%═══════════════════════════╗
+%  SIDEBAR : Personal Info  ║
+%═══════════════════════════╝
+\cvprofilepic{img/portrait.png}
+\cvname{Jordan Avery}
+
+% contact info, drawn in the order written
+\cvphone{+1 (555) 010-0199}
+\cvaddress{jordan.avery@example.com}
+\cvlinkedin{https://www.linkedin.com/}{linkedin.com/in/jordan-avery}
+\cvgithub{https://github.com/anthonybench/sleepytex}{github.com/jordan-avery}
+\cvpersonal{https://example.com}{example.com}
+
+
+%═══════════════════════════╗
+%  SIDEBAR : Skills         ║
+%═══════════════════════════╝
+\addtofrontsidebar{
+    \profilesection{Languages}
+        \pointskill{\faCode}{Python}{5}
+        \pointskill{\faDatabase}{SQL}{5}
+        \pointskill{\faTerminal}{Shell}{4}
+        \pointskill{\faFileCodeO}{TypeScript}{3}
+        \pointskill{\faCogs}{Rust}{2}
+
+    \profilesection{Platforms}
+        \skill{\faCloud}{Cloud infrastructure}
+        \skill{\faServer}{Containers \& Kubernetes}
+        \skill{\faCubes}{Stream processing}
+        \skill{\faBarChart}{Analytics \& dashboards}
+        \skill{\faLinux}{Linux administration}
+        \skill{\faGit}{CI/CD \& version control}
+}
+\begin{document}
+\makefrontsidebar
+
+
+%═══════════════════════════╗
+%  MAIN : Experience        ║
+%═══════════════════════════╝
+\cvsection{Experience}
+\begin{cvtable}
+    \vspace{2mm}
+    \cvitem{\centering\monogram{LL}}{Senior Data Engineer}{Lumen Labs · 2023–Present}
+    {Leads a team of four building the streaming platform behind every product dashboard. Cut warehouse costs by 38\% by moving nightly batch jobs to incremental models, and brought pipeline latency from hours to under five minutes.}
+    \vspace{2mm}
+    \cvitem{\centering\monogram{DS}}{Data Engineer}{Driftwood Systems · 2020–2023}
+    {Designed the ingestion layer for 120 sensor feeds across 14 factories. Wrote the data-quality checks that now gate every deploy, and the on-call runbook that halved incident response time.}
+    \vspace{2mm}
+    \cvitem{\centering\monogram{CR}}{Software Engineer}{Cascade Robotics · 2018–2020}
+    {Built the fleet telemetry service and its operator web console. Replaced a cron-driven job runner with a queue, ending a class of duplicate-run bugs.}
+    \vspace{2mm}
+    \cvitem{\centering\monogram{CR}}{Software Engineering Intern}{Cascade Robotics · 2017}
+    {Wrote a simulator for warehouse routing tests that the team still runs on every merge.}
+\end{cvtable}
+
+
+%═══════════════════════════╗
+%  MAIN : Projects          ║
+%═══════════════════════════╝
+\cvsection{Projects}
+\begin{cvtable}
+    \vspace{2mm}
+    \cvitem{\centering\monogram{\faRocket}}{tidewatch}{Open source · 2.1k stars}
+    {A lightweight lineage tracker for SQL pipelines. Parses queries, draws the dependency graph, and flags downstream tables a change will break before it merges.}
+    \vspace{2mm}
+    \cvitem{\centering\monogram{\faFileTextO}}{Writing}{example.com/blog}
+    {Monthly posts on data reliability. ``Backfills Without Fear'' became the most-read post on the site and was adopted as an internal guide at two companies.}
+\end{cvtable}
+
+
+%═══════════════════════════╗
+%  MAIN : Education         ║
+%═══════════════════════════╝
+\cvsection{Education}
+\begin{cvtable}
+    \vspace{2mm}
+    \cvitem{\centering\monogram{NU}}{M.S. Computer Science}{Northgate University · 2018}
+    {Thesis on fault-tolerant scheduling for distributed data pipelines. Teaching assistant for Databases and Operating Systems.}
+    \vspace{2mm}
+    \cvitem{\centering\monogram{HC}}{B.S. Applied Mathematics}{Harbor College · 2016}
+    {Minor in physics. Undergraduate research in numerical methods for fluid simulation, presented at a regional conference.}
+\end{cvtable}
+
+
+%═══════════════════════════╗
+%  MAIN : Certifications    ║
+%═══════════════════════════╝
+\cvsection{Certifications}
+
+\begin{tabular}{p{0.5\textwidth}|p{0.5\textwidth}}
+    \certcell{Cloud Guild}{Professional Data Engineer}
+    &
+    \certcell{Open Data Society}{Streaming Systems}
+    \\ \hline
+    \certcell{Kube Academy}{Certified Administrator}
+    &
+    \certcell{Northgate}{Teaching Fellow}
+    \\
+\end{tabular}
+
+\cvsignature{https://github.com/anthonybench/sleepytex}
+\end{document}

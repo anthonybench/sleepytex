@@ -1,0 +1,31 @@
+% Color theme: monochrome
+% Strictly black and white: no greys and no tints. Unfilled skill dots are
+% drawn as outlines, since a grey dot isn't allowed.
+%
+% Every theme file defines the same color names. Select a theme in main.tex.
+
+% page
+\colorlet{pageBackground}{white}     % whole page, behind both columns
+\colorlet{bodyText}{black}           % main column text: titles, subtitles, certifications
+
+% left column (sidebar)
+\colorlet{sidebarBackground}{white}  % left column background
+\colorlet{sidebarText}{black}        % left column text: contact info, skill names
+\colorlet{nameText}{black}           % your name under the portrait
+\colorlet{portraitBorder}{black}     % frame around the portrait
+\colorlet{sidebarHeading}{black}     % sidebar section titles and their rules
+\colorlet{contactIconFill}{black}    % circles behind the contact icons
+\colorlet{contactIconRing}{black}    % outline of those circles
+\colorlet{contactIconGlyph}{white}   % the phone/mail/... symbol in the circles
+\colorlet{skillIcon}{black}          % font icons in skill rows (PNG logos ignore it)
+\colorlet{skillDotFilled}{black}     % filled skill-level dots
+\colorlet{skillDotEmpty}{black}      % unfilled skill-level dots
+
+% right column (main)
+\colorlet{sectionHeading}{black}     % "Experience", "Education", ...
+\colorlet{itemDescription}{black}    % description text under each entry
+\colorlet{linkText}{black}           % links in the main column
+\colorlet{footerText}{black}         % "Updated: ..." footer line
+
+% unfilled skill dots: outline circle instead of a grey one
+\renewcommand{\skillDotEmptySymbol}{\faCircleO}

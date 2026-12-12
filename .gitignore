@@ -1,0 +1,32 @@
+# LaTeX build output (LaTeX Workshop builds into build/)
+build/
+example/main.pdf
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.xdv
+*.synctex.gz
+*.synctex(busy)
+
+# README copy rendered for Docker Hub by CI
+README.dockerhub.md
+
+# previewer (Python)
+__pycache__/
+*.pyc
+
+# personal Claude Code settings (shared ones go in .claude/settings.json)
+.claude/settings.local.json
+
+# OS and editor clutter
+.DS_Store
+*.swp
+*~
+
+# Custom
+_ephemeral
